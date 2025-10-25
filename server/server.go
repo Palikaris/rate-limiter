@@ -9,11 +9,13 @@ import (
 	"github.com/Palikaris/rate-limiter/limiter"
 )
 
+// Server represents the rate limiting server
 type Server struct {
 	limiter   limiter.RateLimiter
 	startTime time.Time
 }
 
+// NewServer creates a new Server instance
 func NewServer(limiter limiter.RateLimiter) *Server {
 	return &Server{
 		limiter:   limiter,
@@ -21,6 +23,7 @@ func NewServer(limiter limiter.RateLimiter) *Server {
 	}
 }
 
+// Start the HTTP server
 func (s *Server) Start(addr string) error {
 	// Register routes
 	http.HandleFunc("/check", s.handleCheck)
@@ -30,11 +33,13 @@ func (s *Server) Start(addr string) error {
 	return http.ListenAndServe(addr, nil)
 }
 
+// Request and Response structs
 type CheckRequest struct {
 	Identifier string `json:"identifier"`
 	Resource   string `json:"resource,omitempty"`
 }
 
+// Response struct for /check endpoint
 type CheckResponse struct {
 	Allowed    bool    `json:"allowed"`
 	Limit      int64   `json:"limit"`
@@ -43,6 +48,7 @@ type CheckResponse struct {
 	RetryAfter float64 `json:"retry_after,omitempty"`
 }
 
+// Response struct for /health endpoint
 type HealthResponse struct {
 	Status        string `json:"status"`
 	UptimeSeconds int64  `json:"uptime_seconds"`
